@@ -1,0 +1,289 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Torrents - Modern Download Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #1a1a1a;
+            --accent: #00d4aa;
+            --text: #e0e0e0;
+            --shadow: rgba(0, 212, 170, 0.2);
+        }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, var(--bg-color) 0%, #2a2a2a 100%); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 0; 
+            line-height: 1.6; 
+        }
+        header { 
+            background: rgba(26, 26, 26, 0.95); 
+            backdrop-filter: blur(10px); 
+            padding: 20px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            box-shadow: 0 2px 10px var(--shadow); 
+            text-align: center; 
+        }
+        h1 { margin: 0; font-weight: 300; letter-spacing: 2px; }
+        .search-container { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+        #search { 
+            width: 300px; 
+            padding: 12px 15px; 
+            border: none; 
+            border-radius: 25px; 
+            background: var(--card-bg); 
+            color: var(--text); 
+            font-size: 16px; 
+            transition: all 0.3s ease; 
+        }
+        #search:focus { outline: none; box-shadow: 0 0 10px var(--accent); width: 350px; }
+        #category { 
+            padding: 12px 15px; 
+            border: none; 
+            border-radius: 25px; 
+            background: var(--card-bg); 
+            color: var(--text); 
+            font-size: 16px; 
+        }
+        nav { margin-top: 15px; }
+        nav a { 
+            color: var(--accent); 
+            text-decoration: none; 
+            margin: 0 15px; 
+            font-weight: 500; 
+            transition: color 0.3s ease; 
+        }
+        nav a:hover { color: #fff; }
+        main { padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+        .torrent-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+            gap: 20px; 
+        }
+        .torrent { 
+            background: var(--card-bg); 
+            border-radius: 15px; 
+            padding: 20px; 
+            box-shadow: 0 4px 15px var(--shadow); 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+            position: relative; 
+            overflow: hidden; 
+            text-align: center; 
+        }
+        .torrent:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 25px var(--shadow); 
+        }
+        .torrent img { 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 10px; 
+            margin-bottom: 10px; 
+            object-fit: cover; 
+        }
+        .torrent h3 { margin: 0 0 10px 0; font-size: 1.2em; }
+        .torrent p { margin: 5px 0; font-size: 0.9em; opacity: 0.8; }
+        .torrent .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .download-btn { 
+            display: inline-block; 
+            background: var(--accent); 
+            color: #000; 
+            padding: 10px 15px; 
+            border-radius: 20px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            transition: background 0.3s ease; 
+            margin-top: 10px; 
+        }
+        .download-btn:hover { background: #00b894; }
+        .download-btn i { margin-right: 5px; }
+        footer { 
+            text-align: center; 
+            padding: 20px; 
+            background: rgba(26, 26, 26, 0.9); 
+            margin-top: 40px; 
+            font-size: 0.8em; 
+        }
+        @media (max-width: 768px) { 
+            .search-container { flex-direction: column; align-items: center; } 
+            #search { width: 100%; max-width: 300px; } 
+            .torrent-grid { grid-template-columns: 1fr; } 
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-gamepad"></i> Game Torrents</h1>
+        <nav>
+            <a href="#action"><i class="fas fa-bolt"></i> Action</a>
+            <a href="#rpg"><i class="fas fa-dragon"></i> RPG</a>
+            <a href="#indie"><i class="fas fa-star"></i> Indie</a>
+            <a href="#pc"><i class="fas fa-desktop"></i> PC</a>
+            <a href="#console"><i class="fas fa-gamepad"></i> Console</a>
+        </nav>
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search games..." onkeyup="filterTorrents()">
+            <select id="category">
+                <option value="">All Categories</option>
+                <option value="action">Action</option>
+                <option value="rpg">RPG</option>
+                <option value="indie">Indie</option>
+                <option value="pc">PC</option>
+                <option value="console">Console</option>
+            </select>
+        </div>
+    </header>
+    <main>
+        <div class="torrent-grid" id="torrentList">
+            <!-- Expanded list of games with icons -->
+            <div class="torrent" data-category="action">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=GTA" alt="GTA 5 Icon">
+                <h3>Grand Theft Auto V</h3>
+                <p>Experience the ultimate open-world action in Los Santos.</p>
+                <div class="meta">
+                    <span>Size: 60GB</span>
+                    <span>Seeders: 1500</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_gta&dn=GTA+5" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="rpg">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Witcher" alt="The Witcher 3 Icon">
+                <h3>The Witcher 3: Wild Hunt</h3>
+                <p>Immerse in a vast open world of monsters and magic.</p>
+                <div class="meta">
+                    <span>Size: 50GB</span>
+                    <span>Seeders: 1200</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash1&dn=The+Witcher+3" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="action">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Cyber" alt="Cyberpunk 2077 Icon">
+                <h3>Cyberpunk 2077</h3>
+                <p>Explore Night City in this futuristic RPG shooter.</p>
+                <div class="meta">
+                    <span>Size: 70GB</span>
+                    <span>Seeders: 800</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash2&dn=Cyberpunk+2077" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="indie">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Stardew" alt="Stardew Valley Icon">
+                <h3>Stardew Valley</h3>
+                <p>Relax in a charming farming sim with RPG elements.</p>
+                <div class="meta">
+                    <span>Size: 500MB</span>
+                    <span>Seeders: 500</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash3&dn=Stardew+Valley" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="action">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Fortnite" alt="Fortnite Icon">
+                <h3>Fortnite</h3>
+                <p>Battle royale action with building and shooting.</p>
+                <div class="meta">
+                    <span>Size: 30GB</span>
+                    <span>Seeders: 2000</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_fortnite&dn=Fortnite" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="indie">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Minecraft" alt="Minecraft Icon">
+                <h3>Minecraft</h3>
+                <p>Build and explore in this sandbox adventure.</p>
+                <div class="meta">
+                    <span>Size: 200MB</span>
+                    <span>Seeders: 3000</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_minecraft&dn=Minecraft" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="rpg">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Sims" alt="The Sims 4 Icon">
+                <h3>The Sims 4</h3>
+                <p>Create and control lives in this life simulation RPG.</p>
+                <div class="meta">
+                    <span>Size: 25GB</span>
+                    <span>Seeders: 900</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_sims&dn=The+Sims+4" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="action">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Call" alt="Call of Duty Icon">
+                <h3>Call of Duty: Modern Warfare</h3>
+                <p>Intense multiplayer FPS action.</p>
+                <div class="meta">
+                    <span>Size: 80GB</span>
+                    <span>Seeders: 1100</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_cod&dn=Call+of+Duty" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="rpg">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Elder" alt="The Elder Scrolls V Icon">
+                <h3>The Elder Scrolls V: Skyrim</h3>
+                <p>Epic fantasy RPG with dragons and magic.</p>
+                <div class="meta">
+                    <span>Size: 12GB</span>
+                    <span>Seeders: 1400</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_skyrim&dn=Skyrim" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="indie">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Among" alt="Among Us Icon">
+                <h3>Among Us</h3>
+                <p>Social deduction game with crewmates and impostors.</p>
+                <div class="meta">
+                    <span>Size: 150MB</span>
+                    <span>Seeders: 2500</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_amongus&dn=Among+Us" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="action">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Assassin" alt="Assassin's Creed Icon">
+                <h3>Assassin's Creed Valhalla</h3>
+                <p>Viking adventure with stealth and exploration.</p>
+                <div class="meta">
+                    <span>Size: 50GB</span>
+                    <span>Seeders: 950</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_ac&dn=Assassins+Creed+Valhalla" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+            <div class="torrent" data-category="pc">
+                <img src="https://via.placeholder.com/50x50/00d4aa/000?text=Portal" alt="Portal 2 Icon">
+                <h3>Portal 2</h3>
+                <p>Puzzle-platformer with mind-bending physics.</p>
+                <div class="meta">
+                    <span>Size: 8GB</span>
+                    <span>Seeders: 700</span>
+                </div>
+                <a href="magnet:?xt=urn:btih:examplehash_portal&dn=Portal+2" class="download-btn"><i class="fas fa-download"></i> Download</a>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <p>Disclaimer: For educational use only. Piracy is illegal and harms creators.</p>
+    </footer>
+
+    <script>
+        function filterTorrents() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const category = document.getElementById('category').value.toLowerCase();
+            const torrents = document.querySelectorAll('.torrent');
+            torrents.forEach(torrent => {
+                const title = torrent.querySelector('h3').textContent.toLowerCase();
+                const torrentCategory = torrent.getAttribute('data-category').toLowerCase();
+                const matchesQuery = title.includes(query);
+                const matchesCategory = !category || torrentCategory === category;
+                torrent.style.display = (matchesQuery && matchesCategory) ? 'block' : 'none';
+            });
+        }
+        document.getElementById('category').addEventListener('change', filterTorrents);
+    </script>
+</body>
+</html>
